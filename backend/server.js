@@ -2,7 +2,9 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const conectarDB = require('./config/db');
+const authRoutes = require('./routes/auth.routes');
 const registrosRoutes = require('./routes/registros.routes');
+const verificarToken = require('./middlewares/authJwt');
 
 const app = express();
 
@@ -11,13 +13,9 @@ conectarDB();
 app.use(cors());
 app.use(express.json());
 
-//REEMPLAZAR POR authJwt.js
-const mockAuth = (req, res, next) => {
-  req.usuario = { id: '654321654321654321654321' };
-  next();
-};
+app.use('/api', authRoutes);
 
-app.use('/api/registros', mockAuth, registrosRoutes);
+app.use('/api/registros', verificarToken, registrosRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ estado: 'OK', mensaje: 'API GreenHome operativa' });
