@@ -2,9 +2,12 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GreenHome - Registro de usuario</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="style.css">
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="pagina_registro_usuario">
     <header class="navbar navbar-dark bg-success barramagica">
@@ -15,46 +18,69 @@
             </button>
             <div class="collapse navbar-collapse justify-content-end" id="menudesplegable">
                 <ul class="navbar-nav">
-                    <li class="nav-item"> Ayuda </li>
-                    <li class="nav-item"> Contacto</li>
-                    <li class="nav-item"> <a href="../login/login.html">Iniciar Sesión</a></li>
-                    <li class="nav-item"> <a href="../Registro_Usuario/registro.html">Registrarme</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="../index.html#como-acceder">Ayuda</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="../index.html#contacto">Contacto</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="../login/login.html">Iniciar Sesión</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="../Registro_Usuario/registro.html">Registrarme</a></li>
                 </ul>
             </div>
         </div>
     </header>
 
-    <main class="d-flex justify-content-center align-items-center min-vh-100">
-        <section id="tarjeta" class="card p-4 shadow-lg" style="max-width: 400px; width: 100%;">
+    <main class="d-flex justify-content-center align-items-center min-vh-100 px-3">
+        <section id="tarjeta" class="card p-4 shadow-lg" style="max-width: 400px; width: 100%;" x-data="registroApp()">
             <h2 class="card-title text-center mb-4">Crear cuenta</h2>
 
-            <form class="formulario_registro" novalidate>
+            <form class="formulario_registro" @submit.prevent="registrar()" novalidate>
                 <div class="mb-3 text-start">
                     <label for="nombre" class="form-label">Nombre completo</label>
-                    <input type="text" class="form-control" id="nombre" required>
+                    <input type="text" class="form-control" :class="{ 'is-invalid': errorNombre }"
+                        id="nombre" x-model="nombre" autocomplete="name" required>
+                    <div class="form-text text-danger" x-cloak x-show="errorNombre" x-text="errorNombre"></div>
                 </div>
 
                 <div class="mb-3 text-start">
                     <label for="correo" class="form-label">Correo electrónico</label>
-                    <input type="email" class="form-control" id="correo" required>
-                    <div class="form-text text-danger d-none" id="errorCorreo"></div>
+                    <input type="email" class="form-control" :class="{ 'is-invalid': errorCorreo }"
+                        id="correo" x-model="correo" autocomplete="email" required>
+                    <div class="form-text text-danger" x-cloak x-show="errorCorreo" x-text="errorCorreo"></div>
                 </div>
 
                 <div class="mb-3 text-start">
                     <label for="contrasena" class="form-label">Contraseña</label>
-                    <input type="password" class="form-control" id="contrasena" required>
+                    <input type="password" class="form-control" :class="{ 'is-invalid': errorContrasena }"
+                        id="contrasena" x-model="contrasena" autocomplete="new-password" required>
+                    <div class="form-text" x-show="!errorContrasena">Mínimo 8 caracteres.</div>
+                    <div class="form-text text-danger" x-cloak x-show="errorContrasena" x-text="errorContrasena"></div>
                 </div>
 
                 <div class="mb-3 text-start">
                     <label for="confirmarContrasena" class="form-label">Confirmar contraseña</label>
-                    <input type="password" class="form-control" id="confirmarContrasena" required>
-                    <div class="form-text text-danger d-none" id="errorContrasena"></div>
+                    <input type="password" class="form-control" :class="{ 'is-invalid': errorConfirmar }"
+                        id="confirmarContrasena" x-model="confirmar" autocomplete="new-password" required>
+                    <div class="form-text text-danger" x-cloak x-show="errorConfirmar" x-text="errorConfirmar"></div>
                 </div>
 
-                <button type="submit" class="btn btn-success w-100" id="botonRegistrar">Registrarme</button>
+                <div class="alert alert-danger py-2" x-cloak x-show="errorGeneral" x-text="errorGeneral" role="alert"></div>
+                <div class="alert alert-success py-2" x-cloak x-show="exito" x-text="exito" role="status"></div>
+
+                <button type="submit" class="btn btn-success w-100" id="botonRegistrar" :disabled="cargando || !!exito">
+                    <span class="spinner-border spinner-border-sm me-1" x-cloak x-show="cargando" aria-hidden="true"></span>
+                    <span x-text="cargando ? 'Creando cuenta...' : 'Registrarme'"></span>
+                </button>
+
+                <p class="text-center mt-3 mb-0">
+                    ¿Ya tienes cuenta? <a href="../login/login.html">Inicia sesión</a>
+                </p>
             </form>
         </section>
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../auth.js"></script>
+    <script src="registro.js"></script>
+</body>
+</html>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="registro.js"></script>
